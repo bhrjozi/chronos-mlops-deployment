@@ -1,37 +1,26 @@
-# API Guide: Parameters Explained 🔍
+# API Parameters
 
-This guide details the common parameters used in UniTS-Hub and how they influence the models.
+UniTS-Hub accepts one univariate Chronos-2 history per request.
 
-## 📥 Request Parameters
+## Request
 
-### `instances` (List)
-Each instance represents one time series.
-- `history`: List of numbers. The more historical data you provide, the better. Recommended minimum: 32.
-- `metadata`: Any dictionary. This is returned back to you to help identify which series the forecast belongs to.
+Both `POST /chronos/forecast` and `POST /models/current/invoke` use the same
+forecast input. For generic invocation, wrap that input in an object with
+`task: "forecast_quantile"` and `input`.
 
-### `task.horizon` (Int)
-The number of future steps to predict. 
-- **Short Horizon (1-10)**: Very high accuracy.
-- **Medium Horizon (10-50)**: Good for planning.
-- **Long Horizon (50+)**: Accuracy drops significantly; use probabilistic results to understand uncertainty.
+- `series`: non-empty array of historical numeric values.
+- `horizon`: positive number of future steps.
+- `quantiles`: optional, strictly increasing values between zero and one.
+  Defaults to `[0.1, 0.5, 0.9]`.
 
-### `parameters` (Dict)
-- `freq` (String): The frequency of your data using Pandas-style offsets.
-  - Examples: `H` (Hourly), `D` (Daily), `W` (Weekly), `T` (Minutely), `M` (Monthly).
-  - *Why it matters*: TimesFM uses `freq` to understand seasonality (e.g., "Is this a weekend?").
-- `num_samples` (Int): Used by Chronos for probabilistic forecasting.
-  - Higher values = better quantile accuracy but slightly slower inference. Default is usually 20.
+## Response
 
-## 📤 Response Parameters
+The direct route returns `mean` and `quantiles`. `mean` is Chronos-2's median
+forecast; `quantiles` maps requested levels to forecast arrays. The invoke
+route wraps this result in `model`, `task`, `output`, and `metadata`.
 
-### `forecasts` (List)
-- `mean`: The predicted values.
-- `quantiles`: A map of percentile keys (e.g., "0.1", "0.9") to their predicted values.
+## Operational guidance
 
----
-
-## 🎛️ Handling Scalability
-Foundation models are larger than traditional models (like AutoARIMA).
-1. **GPU Acceleration**: CUDA is highly recommended for production.
-2. **Concurrency**: UniTS-Hub can handle multiple requests, but for very high loads, scale out the Docker containers.
-3. **Batching**: Always prefer sending multiple series in one `instances` list rather than many separate API calls.
+Forecast uncertainty generally increases with horizon. Choose a horizon suited
+to the planning use case, provide sufficient relevant history, and scale
+service replicas to meet throughput requirements.

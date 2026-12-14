@@ -1,55 +1,37 @@
-# CSV Prediction Guide 📊
+# Forecasting values from CSV
 
-UniTS-Hub supports direct CSV file uploads for time-series forecasting. This is useful when you have large datasets or prefer not to format data into JSON blocks.
+UniTS-Hub accepts JSON time-series values and does not provide a CSV upload
+endpoint. Read and validate the desired numeric column in your client, then
+send its values to `POST /chronos/forecast`.
 
-## 🚀 Quick Start (CSV)
-
-### 1. Endpoint
-- **URL**: `/predict/csv`
-- **Method**: `POST`
-- **Content-Type**: `multipart/form-data`
-
-### 2. Form Parameters
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `file` | File | Yes | The `.csv` file containing your time-series data. |
-| `target_column` | String | Yes | The header name of the column you want to forecast. |
-| `horizon` | Integer | Yes | Number of future time points to predict. |
-| `freq` | String | No | Frequency of the data (e.g., `H`, `D`, `5min`). Default is `auto`. |
-
-## 🛠️ Efficient Data Handling
-UniTS-Hub uses **Polars** for high-performance CSV processing. It handles large files efficiently and automatically drops missing values (`null`s) before passing the sequence to the foundation models.
-
-## 💻 Example using Curl
-
-```bash
-curl -X POST http://localhost:8000/predict/csv \
-     -H "Authorization: Bearer your-secret-key" \
-     -F "file=@your_data.csv" \
-     -F "target_column=TOTAIRFL" \
-     -F "horizon=12"
-```
-
-## 🐍 Example using Python
-
-See the full example script in `scripts/predict_csv_example.py`.
+Example using Python's standard-library CSV reader:
 
 ```python
-import requests
+import csv
+import json
+import urllib.request
 
-files = {'file': open('data.csv', 'rb')}
-data = {
-    'target_column': 'TOTAIRFL',
-    'horizon': 12
-}
-response = requests.post("http://localhost:8000/predict/csv", 
-                         headers={"Authorization": "Bearer your-key"}, 
-                         files=files, 
-                         data=data)
-print(response.json())
+with open("data.csv", newline="") as csv_file:
+    history = [float(row["demand"]) for row in csv.DictReader(csv_file) if row["demand"]]
+
+payload = json.dumps({
+    "series": history,
+    "horizon": 12,
+    "quantiles": [0.1, 0.5, 0.9],
+}).encode("utf-8")
+request = urllib.request.Request(
+    "http://localhost:8000/chronos/forecast",
+    data=payload,
+    headers={
+        "Authorization": "Bearer your-secret-key",
+        "Content-Type": "application/json",
+    },
+    method="POST",
+)
+with urllib.request.urlopen(request) as response:
+    print(response.read().decode("utf-8"))
 ```
 
-## ⚠️ Important Notes
-- **Univariate**: Current foundation models (TimesFM, Chronos) are univariate. You must specify **one** column to forecast.
-- **No Timestamps**: You don't need to include timestamps in the `target_column`. The model only takes the sequence of numerical values.
-- **Cleaning**: Any non-numerical rows or null values in the target column will be automatically removed.
+Clean or reject malformed and non-numeric values in the client before sending
+the request. The service validates that `series` is non-empty and that the
+horizon is positive.

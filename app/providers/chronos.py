@@ -65,9 +65,6 @@ class ChronosProvider(ModelProvider):
             "forecast_quantile": schema_bundle(ChronosForecastRequest, ChronosForecastResponse),
         }
 
-    def default_legacy_task(self) -> str | None:
-        return None
-
     def invoke(self, task: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         if self.pipeline is None:
             raise RuntimeError("Chronos model not loaded.")

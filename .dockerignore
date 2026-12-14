@@ -1,1 +1,34 @@
+# Git
 .git/
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE settings
+.vscode/
+.idea/
+
+# Testing and development files
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Local model files
+models/
+
+# Documentation and temporary files
+*.log
+*.tmp

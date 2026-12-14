@@ -1,4 +1,4 @@
-# Core Concepts: Foundation Models for Time-Series
+# Core Concepts: Chronos-2 Time-Series Forecasting
 
 ## 🌟 What are Foundation Models?
 
@@ -12,11 +12,11 @@ Just as LLMs (Large Language Models) like GPT-4 are trained on vast amounts of t
 
 ## 📈 Univariate vs Multivariate
 
-Most current foundation models (including TimesFM and Chronos) are **Univariate**. This means they look at the history of one variable to predict its future.
+The UniTS-Hub Chronos-2 endpoint accepts one **univariate** history. It looks at the history of one variable to predict its future.
 - **Example**: Using past "Sales" to predict "Future Sales."
 - **Note**: While they don't ingest "Weather" or "Holiday" features directly in a multivariate way, their pre-training often captures these patterns implicitly (e.g., they recognice a 7-day or 365-day cycle automatically).
 
 ## 🎯 Accuracy and Context
 
-- **Context Length**: The number of historical points you provide. Foundation models typically benefit from longer context, up to their limit (e.g., 512 for TimesFM).
+- **Context Length**: The number of historical points you provide. Follow the limits of the selected Chronos-2 checkpoint.
 - **Horizon**: How far into the future you want to predict. Accuracy naturally degrades as you predict further out.

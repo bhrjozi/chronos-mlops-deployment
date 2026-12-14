@@ -1,24 +1,15 @@
 #!/bin/bash
 
 # API Configuration
-URL="http://localhost:8000/predict"
+URL="http://localhost:8000/chronos/forecast"
 API_KEY="unitshub-secret"
 
 # JSON Payload
 # Note: history should be a list of floats
 PAYLOAD='{
-  "instances": [
-    {
-      "history": [681.16, 682.62, 683.5, 684.1, 685.2],
-      "metadata": {"sequence_id": "sensor_01"}
-    }
-  ],
-  "task": {
-    "horizon": 12
-  },
-  "parameters": {
-    "freq": "D"
-  }
+  "series": [681.16, 682.62, 683.5, 684.1, 685.2],
+  "horizon": 12,
+  "quantiles": [0.1, 0.5, 0.9]
 }'
 
 # Execute Curl
