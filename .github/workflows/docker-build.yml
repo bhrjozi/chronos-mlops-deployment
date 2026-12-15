@@ -1,6 +1,8 @@
 name: Docker Build
 
 on:
+  push:
+    branches: ["feature/chronous-cleanup"]
   workflow_dispatch:
 
 jobs:
