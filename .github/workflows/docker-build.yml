@@ -1,0 +1,23 @@
+name: Docker Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Chronos-2 image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile.learning
+          push: false
+          tags: chronos2-learning:latest
