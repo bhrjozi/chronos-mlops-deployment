@@ -1,6 +1,8 @@
 name: Deploy Chronos-2 to AWS
 
 on:
+  push:
+    branches: ["feature/chronous-cleanup"]
   workflow_dispatch:
 
 permissions:
