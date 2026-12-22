@@ -45,7 +45,7 @@ class InvokeResponse(BaseModel):
 
 class QuantileForecastRequest(BaseModel):
     series: List[float] = Field(..., min_length=1, description="Univariate history.")
-    horizon: int = Field(..., gt=0, description="Forecast horizon.")
+    horizon: int = Field(5, gt=0, description="Forecast horizon; defaults to 5 prediction steps.")
     quantiles: List[float] = Field(
         default_factory=lambda: [0.1, 0.5, 0.9],
         description="Requested quantiles, strictly increasing.",
